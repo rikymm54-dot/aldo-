@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración Integral para Aldo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #080808;
+    --dark: #0e0e0e;
+    --card: #141414;
+    --card2: #1a1a1a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --white: #ffffff;
+    --off: #c8c8c8;
+    --muted: #666666;
+    --blue: #2979ff;
+    --blue2: #448aff;
+    --cyan: #00b0ff;
+    --bluedim: rgba(41,121,255,0.15);
+    --blueglow: rgba(41,121,255,0.4);
+  }
+
+  html, body { height: 100%; background: var(--black); font-family: 'Inter', sans-serif; color: var(--white); overflow: hidden; }
+
+  /* SLIDES CONTAINER */
+  #deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5vh 7vw;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  /* NAV */
+  #nav {
+    position: fixed; bottom: 3vh; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px; z-index: 100;
+    background: rgba(14,14,14,0.9); border: 1px solid var(--border2);
+    border-radius: 40px; padding: 10px 20px; backdrop-filter: blur(12px);
+  }
+  #nav button {
+    background: none; border: none; color: var(--off); cursor: pointer;
+    font-size: 18px; padding: 4px 10px; border-radius: 20px;
+    transition: all 0.2s;
+  }
+  #nav button:hover { color: var(--white); background: var(--bluedim); }
+  #slide-counter { font-size: 12px; color: var(--muted); min-width: 50px; text-align: center; letter-spacing: 1px; }
+
+  /* DOTS */
+  #dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); cursor: pointer; transition: all 0.3s; }
+  .dot.active { width: 18px; border-radius: 3px; background: var(--blue); }
+
+  /* KEYBOARD hint */
+  #hint { position: fixed; top: 3vh; right: 3vw; font-size: 11px; color: var(--muted); z-index: 100; letter-spacing: 0.5px; }
+
+  /* GRID BACKGROUND */
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* GLOW ORBS */
+  .orb {
+    position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(80px);
+  }
+  .orb-blue { background: rgba(41,121,255,0.18); }
+  .orb-cyan { background: rgba(0,176,255,0.1); }
+
+  /* CONTENT ABOVE BACKGROUND */
+  .slide > * { position: relative; z-index: 1; }
+
+  /* TYPOGRAPHY */
+  .eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 4px; color: var(--cyan); text-transform: uppercase; margin-bottom: 16px; }
+  .display { font-family: 'Playfair Display', serif; font-size: clamp(40px, 6vw, 82px); line-height: 1.08; font-weight: 700; }
+  .display .accent { color: var(--blue); }
+  .display .dim { color: var(--muted); }
+  .subtitle { font-size: clamp(14px, 1.4vw, 17px); color: var(--off); line-height: 1.7; font-weight: 300; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 3.5vw, 48px); font-weight: 700; line-height: 1.15; margin-bottom: 8px; }
+  .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 32px; font-weight: 300; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--white); margin-bottom: 6px; }
+  .card-body { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  /* DIVIDER */
+  .divider { width: 40px; height: 2px; background: var(--blue); border-radius: 2px; margin: 20px 0; }
+
+  /* GRIDS */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* TAG */
+  .tag { display: inline-block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(0,176,255,0.3); border-radius: 20px; padding: 3px 12px; margin-bottom: 20px; }
+
+  /* ICON CIRCLE */
+  .icon-wrap { width: 36px; height: 36px; border-radius: 10px; background: var(--bluedim); display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 12px; flex-shrink: 0; }
+
+  /* SLIDE 1 — PORTADA */
+  #s1 { background: var(--black); }
+  #s1 .content { max-width: 700px; }
+  #s1 .tagline { font-size: 13px; color: var(--off); margin-top: 24px; font-weight: 300; font-style: italic; }
+  #s1 .badge { font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-top: 48px; text-transform: uppercase; }
+
+  /* SLIDE 2 — FILOSOFÍA */
+  #s2 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; height: 65vh; }
+  #s2 .big-quote { font-family: 'Playfair Display', serif; font-size: clamp(44px, 5.5vw, 72px); font-weight: 700; line-height: 1.1; }
+  #s2 .big-quote .line2 { color: var(--blue); display: block; }
+
+  /* SLIDE 3 — RETOS */
+  #s3 .cards { margin-top: 24px; }
+  #s3 .card { display: flex; gap: 14px; align-items: flex-start; }
+  #s3 .card .emoji { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+  /* SLIDE 4 — SOLUCIÓN ORBIT */
+  #s4 { align-items: center; }
+  #orbit-wrap { display: flex; align-items: center; justify-content: center; flex: 1; width: 100%; margin-top: 16px; }
+  #orbit-svg { width: min(520px, 58vw); height: min(520px, 58vw); }
+  #s4 .right-col { flex: 0 0 280px; }
+  #s4 .orbit-layout { display: flex; gap: 48px; align-items: center; width: 100%; justify-content: center; }
+
+  /* SLIDE 5 — SERVICIOS */
+  #s5 .service-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  #s5 .service-item { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  #s5 .service-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 5px; }
+  #s5 .service-text { font-size: 12px; color: var(--off); line-height: 1.5; }
+  #s5 .service-text strong { color: var(--white); font-weight: 500; display: block; font-size: 12.5px; }
+
+  /* SLIDE 6 — MANAGER */
+  #s6 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-top: 20px; }
+  #s6 .mgmt-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  #s6 .mgmt-item:last-child { border-bottom: none; }
+  #s6 .mgmt-num { font-size: 11px; color: var(--blue); font-weight: 600; min-width: 24px; margin-top: 1px; }
+
+  /* SLIDE 7 — ESTRATEGIA */
+  #s7 .strat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 24px; }
+  #s7 .strat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: all 0.2s; cursor: default; }
+  #s7 .strat-card:hover { border-color: var(--blue); background: rgba(41,121,255,0.06); }
+  #s7 .strat-n { font-size: 10px; color: var(--blue); letter-spacing: 2px; margin-bottom: 10px; font-weight: 500; }
+  #s7 .strat-t { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  #s7 .strat-d { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* SLIDE 8 — RED */
+  #network-svg { width: 100%; height: 320px; }
+  #s8 .net-note { font-size: 10.5px; color: var(--muted); margin-top: 12px; font-style: italic; border-top: 1px solid var(--border); padding-top: 12px; }
+
+  /* SLIDE 9 — FLOW */
+  #s9 .flow-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+  #s9 .flow-step {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 16px; font-size: 12px; font-weight: 500; white-space: nowrap;
+    flex-shrink: 0; transition: all 0.2s;
+  }
+  #s9 .flow-step.highlight { background: var(--blue); border-color: var(--blue); color: #fff; }
+  #s9 .flow-arrow { color: var(--blue); font-size: 16px; flex-shrink: 0; }
+  #s9 .flow-connector { display: flex; justify-content: flex-end; padding-right: 8px; }
+  #s9 .flow-connector-line { width: 2px; height: 20px; background: rgba(41,121,255,0.3); border-radius: 2px; }
+  #s9 .flow-note { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 16px; text-align: center; }
+
+  /* SLIDE 10 — TECH */
+  #s10 .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  #s10 .tech-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: all 0.2s; }
+  #s10 .tech-card:hover { border-color: rgba(41,121,255,0.4); }
+
+  /* SLIDE 11 — DASHBOARD */
+  #s11 { padding: 4vh 5vw; justify-content: flex-start; }
+  #s11 .dash-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 12px; }
+  #s11 .dash-header { background: var(--card2); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  #s11 .dash-header-left { display: flex; gap: 6px; align-items: center; }
+  #s11 .dot-ctrl { width: 10px; height: 10px; border-radius: 50%; }
+  #s11 .dot-r { background: #ff5f57; }
+  #s11 .dot-y { background: #ffbd2e; }
+  #s11 .dot-g { background: #28c941; }
+  #s11 .dash-title { font-size: 12px; color: var(--muted); margin-left: 8px; }
+  #s11 .dash-date { font-size: 11px; color: var(--muted); }
+  #s11 .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); }
+  #s11 .kpi { background: var(--card); padding: 18px 20px; }
+  #s11 .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  #s11 .kpi-value { font-size: 22px; font-weight: 500; font-family: 'Playfair Display', serif; }
+  #s11 .kpi-trend { font-size: 11px; margin-top: 4px; }
+  #s11 .trend-up { color: #00c853; }
+  #s11 .trend-ok { color: var(--cyan); }
+  #s11 .trend-dn { color: #ff6d00; }
+  #s11 .dash-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1px; background: var(--border); }
+  #s11 .dash-section { background: var(--card); padding: 18px 20px; }
+  #s11 .dash-section-title { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+  #s11 .bar-chart { display: flex; gap: 16px; align-items: flex-end; height: 80px; }
+  #s11 .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  #s11 .bar { border-radius: 4px 4px 0 0; width: 100%; transition: height 0.8s ease; }
+  #s11 .bar-label { font-size: 9px; color: var(--muted); }
+  #s11 .contract-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  #s11 .contract-row:last-child { border-bottom: none; }
+  #s11 .contract-name { font-size: 12px; color: var(--off); }
+  #s11 .contract-amt { font-size: 12px; color: var(--white); font-weight: 500; }
+  #s11 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #00c853; }
+
+  /* SLIDE 12 — BENEFICIOS */
+  #s12 .ben-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  #s12 .ben-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: all 0.3s; cursor: default; }
+  #s12 .ben-card:hover { border-color: var(--blue); transform: translateY(-3px); }
+  #s12 .ben-card.featured { background: rgba(41,121,255,0.08); border-color: rgba(41,121,255,0.35); }
+
+  /* SLIDE 13 — POR QUÉ */
+  #s13 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  #s13 .big360 { font-family: 'Playfair Display', serif; font-size: clamp(80px, 11vw, 140px); font-weight: 700; color: var(--blue); line-height: 1; }
+  #s13 .dif-list { list-style: none; }
+  #s13 .dif-list li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--off); }
+  #s13 .dif-list li:last-child { border-bottom: none; }
+  #s13 .check { color: var(--blue); font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+
+  /* SLIDE 14 — PLAN */
+  #s14 .timeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 28px; position: relative; }
+  #s14 .timeline::before { content: ''; position: absolute; top: 14px; left: calc(100% / 12); right: calc(100% / 12); height: 1px; background: var(--border2); z-index: 0; }
+  #s14 .tl-step { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  #s14 .tl-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--muted); background: var(--black); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--muted); margin-bottom: 16px; transition: all 0.3s; }
+  #s14 .tl-dot.done { border-color: var(--blue); color: var(--blue); background: rgba(41,121,255,0.1); }
+  #s14 .tl-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; text-align: center; width: 90%; }
+  #s14 .tl-card.done { border-color: rgba(41,121,255,0.25); }
+  #s14 .tl-n { font-size: 10px; color: var(--blue); font-weight: 600; letter-spacing: 1px; margin-bottom: 6px; }
+  #s14 .tl-title { font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  #s14 .tl-desc { font-size: 10px; color: var(--muted); line-height: 1.5; }
+  #s14 .tl-week { font-size: 9.5px; color: var(--cyan); margin-top: 8px; }
+
+  /* SLIDE 15 — COMPROMISOS */
+  #s15 .com-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+  #s15 .com-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 14px; text-align: center; transition: all 0.2s; cursor: default; }
+  #s15 .com-card:hover { border-color: var(--border2); }
+  #s15 .com-emoji { font-size: 22px; margin-bottom: 10px; }
+  #s15 .com-label { font-size: 11.5px; color: var(--off); line-height: 1.5; font-weight: 400; }
+
+  /* SLIDE 16 — CIERRE */
+  #s16 { text-align: center; align-items: center; }
+  #s16 .content { max-width: 680px; }
+  #s16 .close-quote { font-family: 'Playfair Display', serif; font-size: clamp(20px, 2.8vw, 36px); line-height: 1.4; margin-bottom: 36px; }
+  #s16 .close-quote .hl { color: var(--blue); }
+  #s16 .cta-btn {
+    display: inline-block; background: var(--blue); color: #fff;
+    border: none; border-radius: 40px; padding: 14px 36px;
+    font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif;
+    transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  #s16 .cta-btn:hover { background: var(--blue2); transform: translateY(-2px); }
+  #s16 .contact { font-size: 12px; color: var(--muted); margin-top: 28px; letter-spacing: 0.5px; }
+  #s16 .conf { font-size: 10px; color: #333; margin-top: 40px; letter-spacing: 2px; }
+
+  /* Animations */
+  .slide.active .anim-up { animation: slideUp 0.5s ease forwards; }
+  .slide.active .anim-up:nth-child(2) { animation-delay: 0.1s; }
+  .slide.active .anim-up:nth-child(3) { animation-delay: 0.2s; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Orbit animation */
+  .orbit-ring { animation: spin 30s linear infinite; transform-origin: center; }
+  .orbit-ring2 { animation: spin 20s linear infinite reverse; transform-origin: center; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Network pulse */
+  .net-pulse { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.5; r: 6; } 50% { opacity: 1; r: 9; } }
+
+  /* Bar chart animate */
+  .bar-enter { animation: barGrow 1s ease forwards; transform-origin: bottom; }
+  @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  /* Timeline hover */
+  #s14 .tl-step:hover .tl-dot { border-color: var(--cyan); color: var(--cyan); }
+  #s14 .tl-step:hover .tl-card { border-color: rgba(0,176,255,0.3); }
+</style>
+</head>
+<body>
+
+<div id="hint">← → para navegar</div>
+
+<div id="deck">
+
+  <!-- SLIDE 1 — PORTADA -->
+  <div class="slide active" id="s1">
+    <div class="grid-bg"></div>
+    <div class="orb orb-blue" style="width:600px;height:600px;top:-100px;right:-100px;"></div>
+    <div class="orb orb-cyan" style="width:300px;height:300px;bottom:0;left:200px;"></div>
+    <div class="content anim-up">
+      <div class="eyebrow">Administración Integral para Aldo</div>
+      <div class="display">
+        Tu talento.<br>
+        <span class="accent">Nuestra</span><br>
+        estructura.
+      </div>
+      <div class="divider" style="margin-top:28px;"></div>
+      <div class="tagline">Tu talento merece una administración al mismo nivel.</div>
+      <div class="badge">Confidencial · 2025  ·  Para: Aldo</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — FILOSOFÍA -->
+  <div class="slide" id="s2">
+    <div class="grid-bg"></div>
+    <div class="orb orb-blue" style="width:400px;height:400px;bottom:-80px;left:-80px;"></div>
+    <div class="tag">Filosofía</div>
+    <div class="split">
+      <div class="anim-up">
+        <div class="big-quote">
+          Tú<br>
+          <span class="line2">creas.</span>
+        </div>
+        <div class="big-quote" style="margin-top:16px; font-size: clamp(32px, 4vw, 52px);">
+          Nosotros<br>
+          <span class="line2">construimos.</span>
+        </div>
+      </div>
+      <div class="anim-up">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div class="card-title">🏢 Visión empresarial</div>
+            <div class="card-body">Tu carrera es una empresa, Aldo. La gestionamos con la misma seriedad que una firma internacional — sin que tú tengas que preocuparte por el papeleo.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">🧱 Estructura sólida</div>
+            <div class="card-body">El talento sin estructura no crece. Construimos la base financiera, fiscal y administrativa que sostiene tu proyecto a largo plazo.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">🤝 Somos tu equipo</div>
+            <div class="card-body">Detrás del escenario hay un mundo de contratos, impuestos y negociaciones. Ese mundo es el nuestro — para que tú te quedes en el tuyo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — RETOS -->
+  <div class="slide" id="s3">
+    <div class="grid-bg"></div>
+    <div class="tag">Los retos que todos vivimos</div>
+    <div class="section-title">Esto le pasa a mucha gente en la industria.<br><span style="color:var(--blue)">¿Tienes el equipo que lo resuelve?</span></div>
+    <div class="section-sub">Quizás alguno te suena conocido, Aldo.</div>
+    <div class="grid-3" style="margin-top:8px;">
+      <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="icon-wrap">💸</div>
+        <div><div class="card-title">Desorden financiero</div><div class="card-body">Ingresos sin control, gastos sin registro, y al final del mes no sabes cuánto ganaste realmente.</div></div>
+      </div>
+      <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="icon-wrap">🧾</div>
+        <div><div class="card-title">SAT e impuestos</div><div class="card-body">Declaraciones pendientes, facturas mal emitidas, multas que nadie esperaba. Eso se puede evitar.</div></div>
+      </div>
+      <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="icon-wrap">📄</div>
+        <div><div class="card-title">Contratos sin revisar</div><div class="card-body">Acuerdos firmados de prisa, sin negociación, que después resultan costosos o inequitativos.</div></div>
+      </div>
+      <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="icon-wrap">⏰</div>
+        <div><div class="card-title">Oportunidades que se van</div><div class="card-body">Propuestas sin respuesta a tiempo, eventos sin seguimiento, contactos que se enfrían.</div></div>
+      </div>
+      <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="icon-wrap">📉</div>
+        <div><div class="card-title">Sin estrategia real</div><div class="card-body">Decisiones basadas en intuición del momento, sin datos ni planeación de mediano plazo.</div></div>
+      </div>
+      <div class="card" style="display:flex; gap:14px; align-items:flex-start;">
+        <div class="icon-wrap">🔓</div>
+        <div><div class="card-title">Exposición legal</div><div class="card-body">Sin contratos sólidos ni representación, quedas desprotegido ante cualquier conflicto.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — SOLUCIÓN / ORBIT -->
+  <div class="slide" id="s4" style="padding: 3vh 5vw;">
+    <div class="grid-bg"></div>
+    <div style="text-align:center; margin-bottom:8px;">
+      <div class="tag">Nuestra solución</div>
+      <div class="section-title">Tú en el centro de todo.</div>
+    </div>
+    <div id="orbit-wrap">
+      <div class="orbit-layout">
+        <svg id="orbit-svg" viewBox="0 0 440 440" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="centerGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#448aff" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#1a56cc" stop-opacity="1"/>
+            </radialGradient>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2979ff" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#2979ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Glow halo -->
+          <circle cx="220" cy="220" r="110" fill="url(#glowGrad)"/>
+
+          <!-- Orbit ring outer -->
+          <circle cx="220" cy="220" r="170" fill="none" stroke="rgba(41,121,255,0.15)" stroke-width="1" stroke-dasharray="4 6"/>
+
+          <!-- Orbit ring inner -->
+          <circle cx="220" cy="220" r="110" fill="none" stroke="rgba(41,121,255,0.1)" stroke-width="1"/>
+
+          <!-- Spoke lines to each node -->
+          <g id="spokes" stroke="rgba(41,121,255,0.3)" stroke-width="1">
+            <line x1="220" y1="110" x2="220" y2="150"/>
+            <line x1="305" y1="132" x2="275" y2="162"/>
+            <line x1="330" y1="220" x2="290" y2="220"/>
+            <line x1="305" y1="308" x2="275" y2="278"/>
+            <line x1="220" y1="330" x2="220" y2="290"/>
+            <line x1="135" y1="308" x2="165" y2="278"/>
+            <line x1="110" y1="220" x2="150" y2="220"/>
+            <line x1="135" y1="132" x2="165" y2="162"/>
+          </g>
+
+          <!-- Center circle -->
+          <circle cx="220" cy="220" r="52" fill="url(#centerGrad)"/>
+          <text x="220" y="215" text-anchor="middle" fill="white" font-size="11" font-weight="600" font-family="Inter,sans-serif" letter-spacing="1">ARTISTA</text>
+          <text x="220" y="231" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="9" font-family="Inter,sans-serif">al centro</text>
+
+          <!-- Nodes: Contabilidad(top), Fiscal(top-right), Admin(right), Manager(bottom-right), Contratos(bottom), Cobranza(bottom-left), Estrategia(left), Planeación(top-left) -->
+          <!-- Contabilidad — top -->
+          <g class="orbit-node" data-label="Contabilidad">
+            <rect x="163" y="52" width="114" height="38" rx="8" fill="#1a1a1a" stroke="rgba(41,121,255,0.5)" stroke-width="1"/>
+            <text x="220" y="76" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Contabilidad</text>
+          </g>
+          <!-- Fiscal — top right -->
+          <g class="orbit-node">
+            <rect x="299" y="104" width="80" height="38" rx="8" fill="#1a1a1a" stroke="rgba(41,121,255,0.5)" stroke-width="1"/>
+            <text x="339" y="128" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Fiscal</text>
+          </g>
+          <!-- Admin — right -->
+          <g class="orbit-node">
+            <rect x="320" y="201" width="100" height="38" rx="8" fill="#1a1a1a" stroke="rgba(41,121,255,0.5)" stroke-width="1"/>
+            <text x="370" y="225" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Admón.</text>
+          </g>
+          <!-- Manager — bottom right -->
+          <g class="orbit-node">
+            <rect x="295" y="298" width="85" height="38" rx="8" fill="#1a1a1a" stroke="rgba(0,176,255,0.5)" stroke-width="1"/>
+            <text x="337" y="322" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Manager</text>
+          </g>
+          <!-- Contratos — bottom -->
+          <g class="orbit-node">
+            <rect x="163" y="350" width="114" height="38" rx="8" fill="#1a1a1a" stroke="rgba(41,121,255,0.5)" stroke-width="1"/>
+            <text x="220" y="374" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Contratos</text>
+          </g>
+          <!-- Cobranza — bottom left -->
+          <g class="orbit-node">
+            <rect x="58" y="298" width="87" height="38" rx="8" fill="#1a1a1a" stroke="rgba(41,121,255,0.5)" stroke-width="1"/>
+            <text x="101" y="322" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Cobranza</text>
+          </g>
+          <!-- Estrategia — left -->
+          <g class="orbit-node">
+            <rect x="18" y="201" width="104" height="38" rx="8" fill="#1a1a1a" stroke="rgba(0,176,255,0.5)" stroke-width="1"/>
+            <text x="70" y="225" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Estrategia</text>
+          </g>
+          <!-- Planeación — top left -->
+          <g class="orbit-node">
+            <rect x="57" y="104" width="94" height="38" rx="8" fill="#1a1a1a" stroke="rgba(41,121,255,0.5)" stroke-width="1"/>
+            <text x="104" y="128" text-anchor="middle" fill="#c8c8c8" font-size="11" font-family="Inter,sans-serif">Planeación</text>
+          </g>
+        </svg>
+
+        <div class="right-col">
+          <div class="section-title" style="font-size: clamp(22px, 2.5vw, 32px);">Un ecosistema<br>completo.</div>
+          <div class="divider"></div>
+          <p class="subtitle" style="font-size:13px; margin-bottom:20px;">Cada servicio conectado, coordinado y centrado en tu proyecto.</p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; gap:10px; align-items:center; font-size:12px; color:var(--off);">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;"></div>
+              Operación administrativa completa
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; font-size:12px; color:var(--off);">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);flex-shrink:0;"></div>
+              Representación y negociación activa
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; font-size:12px; color:var(--off);">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;"></div>
+              Estrategia y crecimiento de largo plazo
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — SERVICIOS CONTABLES -->
+  <div class="slide" id="s5">
+    <div class="grid-bg"></div>
+    <div class="tag">Servicios contables y fiscales</div>
+    <div class="section-title">Cumplimiento total. <span style="color:var(--blue)">Tranquilidad fiscal.</span></div>
+    <div class="section-sub">Te encargamos de todo lo del SAT para que tú nunca tengas que pensar en eso.</div>
+    <div class="service-list">
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Alta y actualización ante SAT</strong>Todo tu régimen fiscal en orden desde el primer día.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Declaraciones mensuales y anuales</strong>Sin retrasos, sin multas, sin sorpresas.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Facturación electrónica (CFDI)</strong>Tus facturas emitidas correctamente cada vez.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Planeación fiscal estratégica</strong>Optimizamos tu carga dentro del marco legal vigente.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Estados financieros profesionales</strong>Documentos claros que reflejan la realidad de tu negocio.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Atención a requerimientos del SAT</strong>Si llega alguna notificación, la manejamos nosotros.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Representación ante autoridades</strong>Tu apoderado legal y fiscal cuando lo necesites.</div></div>
+      <div class="service-item"><div class="service-dot"></div><div class="service-text"><strong>Optimización de deducciones</strong>Todo lo que legalmente puedes deducir, lo deducimos.</div></div>
+    </div>
+    <div style="margin-top:14px; padding:12px 16px; background:rgba(41,121,255,0.08); border:1px solid rgba(41,121,255,0.2); border-radius:10px; font-size:12px; color:var(--blue);">
+      💡 Maximizamos lo que te queda, siempre dentro de la ley.
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — MANAGER -->
+  <div class="slide" id="s6">
+    <div class="grid-bg"></div>
+    <div class="orb orb-blue" style="width:300px;height:300px;top:-50px;right:0;"></div>
+    <div class="tag">Representación · Manager</div>
+    <div class="section-title">Tu voz <span style="color:var(--blue)">frente al mundo.</span></div>
+    <div class="split">
+      <div>
+        <p class="subtitle" style="margin-bottom:20px;">Negociamos, representamos y gestionamos cada oportunidad con el nivel que tu proyecto merece.</p>
+        <div>
+          <div class="mgmt-item">
+            <div class="mgmt-num">01</div>
+            <div><div class="card-title">Negociación de contratos y honorarios</div><div class="card-body">Cada acuerdo revisado y trabajado a tu favor, sin que tú tengas que sentarte en la mesa de negociación.</div></div>
+          </div>
+          <div class="mgmt-item">
+            <div class="mgmt-num">02</div>
+            <div><div class="card-title">Gestión de agenda y eventos</div><div class="card-body">Tu calendario coordinado con la logística necesaria para que todo funcione.</div></div>
+          </div>
+          <div class="mgmt-item">
+            <div class="mgmt-num">03</div>
+            <div><div class="card-title">Seguimiento de pagos y cobranza</div><div class="card-body">Nos aseguramos de que te paguen lo que acordaron, cuando acordaron.</div></div>
+          </div>
+          <div class="mgmt-item">
+            <div class="mgmt-num">04</div>
+            <div><div class="card-title">Relación con clientes y promotores</div><div class="card-body">Mantenemos activas y profesionales las relaciones comerciales de tu carrera.</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="icon-wrap">🤝</div>
+          <div class="card-title">Negociación estratégica</div>
+          <div class="card-body">No solo firmamos contratos — los construimos pensando en tu beneficio a mediano y largo plazo.</div>
+        </div>
+        <div class="card">
+          <div class="icon-wrap">📅</div>
+          <div class="card-title">Agenda inteligente</div>
+          <div class="card-body">Tu tiempo es tu recurso más valioso. Lo cuidamos, lo organizamos y lo priorizamos.</div>
+        </div>
+        <div class="card">
+          <div class="icon-wrap">💼</div>
+          <div class="card-title">Protección contractual</div>
+          <div class="card-body">Documentos claros que te protegen en cualquier escenario, antes y después del evento.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — DESARROLLO ESTRATÉGICO -->
+  <div class="slide" id="s7">
+    <div class="grid-bg"></div>
+    <div class="orb orb-cyan" style="width:350px;height:350px;top:-60px;right:60px;"></div>
+    <div class="tag">Desarrollo estratégico</div>
+    <div class="section-title">Construimos tu<br><span style="color:var(--blue)">marca, Aldo.</span></div>
+    <p class="subtitle" style="max-width:500px;">Posicionamiento, alianzas y oportunidades que llevan tu proyecto al siguiente nivel.</p>
+    <div class="strat-grid">
+      <div class="strat-card">
+        <div class="strat-n">01</div>
+        <div class="strat-t">Posicionamiento de marca</div>
+        <div class="strat-d">Definimos cómo te ve el mercado y construimos esa imagen de manera consistente en todos los frentes.</div>
+      </div>
+      <div class="strat-card">
+        <div class="strat-n">02</div>
+        <div class="strat-t">Relaciones públicas</div>
+        <div class="strat-d">Presencia mediática estratégica que fortalece tu imagen y amplía tu alcance de manera orgánica.</div>
+      </div>
+      <div class="strat-card">
+        <div class="strat-n">03</div>
+        <div class="strat-t">Alianzas comerciales</div>
+        <div class="strat-d">Conectamos tu proyecto con marcas, plataformas y socios que tienen sentido para tu carrera.</div>
+      </div>
+      <div class="strat-card">
+        <div class="strat-n">04</div>
+        <div class="strat-t">Expansión de tu proyecto</div>
+        <div class="strat-d">Planeamos juntos hacia dónde va tu proyecto: nuevos mercados, colaboraciones y etapas de crecimiento.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 — RED DE VALOR -->
+  <div class="slide" id="s8" style="padding: 3vh 5vw;">
+    <div class="grid-bg"></div>
+    <div style="margin-bottom:4px;">
+      <div class="tag">Red de valor</div>
+      <div class="section-title">Conexiones que <span style="color:var(--blue)">abren puertas.</span></div>
+    </div>
+    <svg id="network-svg" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="nodeGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2979ff"/>
+          <stop offset="100%" stop-color="#1a56cc"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Connection lines -->
+      <g stroke="rgba(41,121,255,0.2)" stroke-width="1" stroke-dasharray="4 4" fill="none">
+        <line x1="380" y1="150" x2="120" y2="65"/>
+        <line x1="380" y1="150" x2="220" y2="40"/>
+        <line x1="380" y1="150" x2="540" y2="50"/>
+        <line x1="380" y1="150" x2="650" y2="90"/>
+        <line x1="380" y1="150" x2="660" y2="200"/>
+        <line x1="380" y1="150" x2="560" y2="250"/>
+        <line x1="380" y1="150" x2="200" y2="255"/>
+        <line x1="380" y1="150" x2="90" y2="195"/>
+      </g>
+
+      <!-- Center node -->
+      <circle cx="380" cy="150" r="45" fill="url(#nodeGrad)" opacity="0.15"/>
+      <circle cx="380" cy="150" r="34" fill="url(#nodeGrad)"/>
+      <circle cx="380" cy="150" r="34" fill="none" stroke="rgba(68,138,255,0.6)" stroke-width="1.5"/>
+      <text x="380" y="145" text-anchor="middle" fill="white" font-size="9.5" font-weight="600" font-family="Inter,sans-serif" letter-spacing="0.5">TU</text>
+      <text x="380" y="159" text-anchor="middle" fill="white" font-size="9.5" font-weight="600" font-family="Inter,sans-serif" letter-spacing="0.5">PROYECTO</text>
+
+      <!-- Satellite nodes -->
+      <g font-family="Inter,sans-serif" font-size="10" fill="none">
+        <!-- Promotores -->
+        <circle cx="120" cy="65" r="22" fill="#141414" stroke="rgba(41,121,255,0.4)" stroke-width="1"/>
+        <circle cx="120" cy="65" r="4" fill="#2979ff" class="net-pulse"/>
+        <text x="120" y="102" text-anchor="middle" fill="#888" font-size="10">Promotores</text>
+
+        <!-- Medios -->
+        <circle cx="220" cy="40" r="22" fill="#141414" stroke="rgba(41,121,255,0.4)" stroke-width="1"/>
+        <circle cx="220" cy="40" r="4" fill="#2979ff" class="net-pulse" style="animation-delay:0.3s"/>
+        <text x="220" y="77" text-anchor="middle" fill="#888" font-size="10">Medios</text>
+
+        <!-- Marcas -->
+        <circle cx="540" cy="50" r="22" fill="#141414" stroke="rgba(0,176,255,0.4)" stroke-width="1"/>
+        <circle cx="540" cy="50" r="4" fill="#00b0ff" class="net-pulse" style="animation-delay:0.6s"/>
+        <text x="540" y="87" text-anchor="middle" fill="#888" font-size="10">Marcas</text>
+
+        <!-- Plataformas -->
+        <circle cx="650" cy="90" r="22" fill="#141414" stroke="rgba(41,121,255,0.4)" stroke-width="1"/>
+        <circle cx="650" cy="90" r="4" fill="#2979ff" class="net-pulse" style="animation-delay:0.9s"/>
+        <text x="650" y="127" text-anchor="middle" fill="#888" font-size="10">Plataformas</text>
+
+        <!-- Aliados -->
+        <circle cx="660" cy="200" r="22" fill="#141414" stroke="rgba(0,176,255,0.4)" stroke-width="1"/>
+        <circle cx="660" cy="200" r="4" fill="#00b0ff" class="net-pulse" style="animation-delay:1.2s"/>
+        <text x="660" y="237" text-anchor="middle" fill="#888" font-size="10">Aliados</text>
+
+        <!-- Venues -->
+        <circle cx="560" cy="255" r="22" fill="#141414" stroke="rgba(41,121,255,0.4)" stroke-width="1"/>
+        <circle cx="560" cy="255" r="4" fill="#2979ff" class="net-pulse" style="animation-delay:0.4s"/>
+        <text x="560" y="292" text-anchor="middle" fill="#888" font-size="10">Venues</text>
+
+        <!-- Empresarios -->
+        <circle cx="200" cy="255" r="22" fill="#141414" stroke="rgba(41,121,255,0.4)" stroke-width="1"/>
+        <circle cx="200" cy="255" r="4" fill="#2979ff" class="net-pulse" style="animation-delay:0.7s"/>
+        <text x="200" y="292" text-anchor="middle" fill="#888" font-size="10">Empresarios</text>
+
+        <!-- Contactos -->
+        <circle cx="90" cy="195" r="22" fill="#141414" stroke="rgba(0,176,255,0.4)" stroke-width="1"/>
+        <circle cx="90" cy="195" r="4" fill="#00b0ff" class="net-pulse" style="animation-delay:1s"/>
+        <text x="90" y="232" text-anchor="middle" fill="#888" font-size="10">Contactos</text>
+      </g>
+    </svg>
+    <div class="net-note">
+      Ponemos a tu disposición nuestra red y gestión profesional para abrir oportunidades. No se garantizan contrataciones ni acuerdos específicos — sí se garantiza gestión activa y profesional en todo momento.
+    </div>
+  </div>
+
+  <!-- SLIDE 9 — CÓMO TRABAJAMOS -->
+  <div class="slide" id="s9">
+    <div class="grid-bg"></div>
+    <div class="tag">Cómo trabajamos</div>
+    <div class="section-title">Proceso claro. <span style="color:var(--blue)">Resultados medibles.</span></div>
+    <div class="section-sub" style="margin-bottom:24px;">Cada etapa documentada, registrada y reportada en tiempo real.</div>
+    <div class="flow-row">
+      <div class="flow-step highlight">Artista</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Manager</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Negociación</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Contrato</div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step">Evento</div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; padding-right:calc(50% - 40px); margin: 2px 0;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+        <div class="flow-connector-line"></div>
+        <div style="font-size:12px; color:var(--blue);">↓</div>
+        <div class="flow-connector-line"></div>
+      </div>
+    </div>
+    <div class="flow-row" style="justify-content: flex-end; flex-direction: row-reverse;">
+      <div class="flow-step">Planeación</div>
+      <div class="flow-arrow" style="transform:scaleX(-1);">›</div>
+      <div class="flow-step">Reportes</div>
+      <div class="flow-arrow" style="transform:scaleX(-1);">›</div>
+      <div class="flow-step">Contabilidad</div>
+      <div class="flow-arrow" style="transform:scaleX(-1);">›</div>
+      <div class="flow-step">Cobranza</div>
+      <div class="flow-arrow" style="transform:scaleX(-1);">›</div>
+      <div class="flow-step">Facturación</div>
+    </div>
+    <div style="margin-top:20px; display:grid; grid-template-columns: repeat(3,1fr); gap:12px;">
+      <div class="card" style="display:flex;gap:10px;align-items:flex-start;">
+        <div class="icon-wrap" style="width:30px;height:30px;font-size:14px;">📊</div>
+        <div><div class="card-title" style="font-size:12px;">Dashboard en tiempo real</div><div class="card-body" style="font-size:11px;">Ves tus números siempre que quieras.</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:10px;align-items:flex-start;">
+        <div class="icon-wrap" style="width:30px;height:30px;font-size:14px;">✍️</div>
+        <div><div class="card-title" style="font-size:12px;">Firma electrónica</div><div class="card-body" style="font-size:11px;">Contratos firmados desde tu teléfono.</div></div>
+      </div>
+      <div class="card" style="display:flex;gap:10px;align-items:flex-start;">
+        <div class="icon-wrap" style="width:30px;height:30px;font-size:14px;">☁️</div>
+        <div><div class="card-title" style="font-size:12px;">Todo en la nube</div><div class="card-body" style="font-size:11px;">Documentos accesibles desde cualquier lugar.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 — TECNOLOGÍA -->
+  <div class="slide" id="s10">
+    <div class="grid-bg"></div>
+    <div class="orb orb-blue" style="width:250px;height:250px;top:0;right:100px;"></div>
+    <div class="tag">Tecnología</div>
+    <div class="section-title">Gestión digital<br><span style="color:var(--blue)">de alto nivel.</span></div>
+    <p class="subtitle" style="max-width:450px;">Tu información siempre disponible, siempre actualizada, siempre segura.</p>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="icon-wrap">📊</div>
+        <div class="card-title">Dashboard financiero</div>
+        <div class="card-body">Visualiza ingresos, gastos y utilidad en tiempo real desde cualquier dispositivo.</div>
+      </div>
+      <div class="tech-card">
+        <div class="icon-wrap">📋</div>
+        <div class="card-title">Reportes ejecutivos</div>
+        <div class="card-body">Informes periódicos claros y precisos sobre el estado completo de tu negocio.</div>
+      </div>
+      <div class="tech-card">
+        <div class="icon-wrap">✍️</div>
+        <div class="card-title">Firma electrónica</div>
+        <div class="card-body">Firma contratos y documentos con plena validez legal desde tu celular.</div>
+      </div>
+      <div class="tech-card">
+        <div class="icon-wrap">☁️</div>
+        <div class="card-title">Nube segura</div>
+        <div class="card-body">Toda tu documentación respaldada y accesible desde cualquier lugar en todo momento.</div>
+      </div>
+      <div class="tech-card">
+        <div class="icon-wrap">💰</div>
+        <div class="card-title">Seguimiento de ingresos</div>
+        <div class="card-body">Monitoreo de cada pago pendiente, recibido o en proceso de cobranza.</div>
+      </div>
+      <div class="tech-card">
+        <div class="icon-wrap">🔒</div>
+        <div class="card-title">Confidencialidad total</div>
+        <div class="card-body">Protocolos de seguridad empresarial para tu información más sensible.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 — DASHBOARD -->
+  <div class="slide" id="s11">
+    <div class="grid-bg"></div>
+    <div class="tag" style="margin-bottom:8px;">Transparencia total</div>
+    <div class="section-title" style="margin-bottom:4px;">Sabes exactamente dónde está tu dinero.</div>
+    <div class="dash-panel">
+      <div class="dash-header">
+        <div class="dash-header-left">
+          <div class="dot-ctrl dot-r"></div>
+          <div class="dot-ctrl dot-y"></div>
+          <div class="dot-ctrl dot-g"></div>
+          <div class="dash-title">Panel Financiero de Aldo</div>
+        </div>
+        <div class="dash-date">Actualizado: Jun 2025</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Ingresos totales</div>
+          <div class="kpi-value">$248,500</div>
+          <div class="kpi-trend trend-up">↑ 18% vs mes anterior</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Gastos operativos</div>
+          <div class="kpi-value">$62,200</div>
+          <div class="kpi-trend trend-dn">↓ 4% optimizado</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Utilidad neta</div>
+          <div class="kpi-value">$186,300</div>
+          <div class="kpi-trend trend-up">↑ 22% trimestral</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Impuestos cubiertos</div>
+          <div class="kpi-value">100%</div>
+          <div class="kpi-trend trend-ok">✓ Al corriente</div>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-section">
+          <div class="dash-section-title">Distribución de ingresos por categoría</div>
+          <div class="bar-chart" id="bar-chart">
+            <div class="bar-wrap"><div class="bar bar-enter" style="height:72px; background:#2979ff; border-radius:4px 4px 0 0;"></div><div class="bar-label">Eventos</div></div>
+            <div class="bar-wrap"><div class="bar bar-enter" style="height:45px; background:#00b0ff; border-radius:4px 4px 0 0; animation-delay:0.15s;"></div><div class="bar-label">Licencias</div></div>
+            <div class="bar-wrap"><div class="bar bar-enter" style="height:28px; background:#7c4dff; border-radius:4px 4px 0 0; animation-delay:0.3s;"></div><div class="bar-label">Streaming</div></div>
+            <div class="bar-wrap"><div class="bar bar-enter" style="height:18px; background:#00bfa5; border-radius:4px 4px 0 0; animation-delay:0.45s;"></div><div class="bar-label">Merch</div></div>
+          </div>
+        </div>
+        <div class="dash-section">
+          <div class="dash-section-title">Contratos activos / Cuentas por cobrar</div>
+          <div class="contract-row"><div style="display:flex;gap:8px;align-items:center;"><div class="status-dot"></div><div class="contract-name">Evento Diciembre</div></div><div class="contract-amt">$45,000</div></div>
+          <div class="contract-row"><div style="display:flex;gap:8px;align-items:center;"><div class="status-dot"></div><div class="contract-name">Licencia Q4</div></div><div class="contract-amt">$12,000</div></div>
+          <div class="contract-row"><div style="display:flex;gap:8px;align-items:center;"><div class="status-dot" style="background:#ffbd2e;"></div><div class="contract-name">Proyecto X — en proceso</div></div><div class="contract-amt">$8,500</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 — BENEFICIOS -->
+  <div class="slide" id="s12">
+    <div class="grid-bg"></div>
+    <div class="tag">Lo que cambia para ti</div>
+    <div class="section-title">Más tiempo para crear.<br><span style="color:var(--blue)">Menos de lo demás.</span></div>
+    <div class="ben-grid">
+      <div class="ben-card featured">
+        <div class="icon-wrap">🎵</div>
+        <div class="card-title">Más tiempo para crear</div>
+        <div class="card-body">Desaparece la carga administrativa. Tu energía va al arte — nosotros nos quedamos con lo demás.</div>
+      </div>
+      <div class="ben-card">
+        <div class="icon-wrap">📐</div>
+        <div class="card-title">Orden financiero total</div>
+        <div class="card-body">Cada peso registrado, categorizado y reportado. Sin sorpresas al final del mes.</div>
+      </div>
+      <div class="ben-card">
+        <div class="icon-wrap">✅</div>
+        <div class="card-title">Cumplimiento fiscal garantizado</div>
+        <div class="card-body">Nunca más una multa, un requerimiento o una llamada inesperada del SAT.</div>
+      </div>
+      <div class="ben-card">
+        <div class="icon-wrap">🏆</div>
+        <div class="card-title">Imagen más profesional</div>
+        <div class="card-body">Clientes y promotores perciben a alguien serio, con un equipo profesional detrás.</div>
+      </div>
+      <div class="ben-card">
+        <div class="icon-wrap">📈</div>
+        <div class="card-title">Mayor rentabilidad</div>
+        <div class="card-body">Optimización fiscal y administrativa que maximiza lo que realmente te queda en el bolsillo.</div>
+      </div>
+      <div class="ben-card">
+        <div class="icon-wrap">🧠</div>
+        <div class="card-title">Decisiones con datos</div>
+        <div class="card-body">Información en tiempo real para elegir los proyectos correctos y negociar desde una posición fuerte.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 — POR QUÉ NOSOTROS -->
+  <div class="slide" id="s13">
+    <div class="grid-bg"></div>
+    <div class="tag">¿Por qué nosotros?</div>
+    <div class="split">
+      <div>
+        <div class="section-title">La diferencia<br>está en el equipo.</div>
+        <p class="subtitle" style="margin: 12px 0 20px;">No somos un despacho contable. Somos el equipo estratégico de tu carrera.</p>
+        <ul class="dif-list">
+          <li><span class="check">✓</span> Atención personalizada — no eres un número más en la lista</li>
+          <li><span class="check">✓</span> Estrategia integral — contabilidad + manager + estrategia bajo una sola visión</li>
+          <li><span class="check">✓</span> Confidencialidad absoluta — tu información está protegida siempre</li>
+          <li><span class="check">✓</span> Visión empresarial — gestionamos tu carrera como si fuera una empresa</li>
+          <li><span class="check">✓</span> Cumplimiento garantizado — cero riesgos fiscales</li>
+          <li><span class="check">✓</span> Acompañamiento continuo — disponibles cuando nos necesites</li>
+        </ul>
+      </div>
+      <div style="text-align:center;">
+        <div class="big360">360°</div>
+        <div style="font-family:'Playfair Display',serif; font-size:clamp(18px,2.2vw,28px); color:var(--off); margin-top:4px;">Administración<br>Integral</div>
+        <div class="divider" style="margin: 16px auto;"></div>
+        <div style="font-size:11px; color:var(--muted); letter-spacing:1px;">Contabilidad · Fiscal · Manager · Estrategia</div>
+        <div style="margin-top:20px; padding:12px 16px; background:rgba(41,121,255,0.08); border:1px solid rgba(41,121,255,0.2); border-radius:10px;">
+          <div style="font-size:13px; color:var(--blue); font-weight:500;">Una sola firma. Todo resuelto.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14 — PLAN DE INCORPORACIÓN -->
+  <div class="slide" id="s14" style="padding: 4vh 5vw;">
+    <div class="grid-bg"></div>
+    <div class="tag">Plan de incorporación</div>
+    <div class="section-title">Comenzamos contigo <span style="color:var(--blue)">desde el primer día.</span></div>
+    <div class="timeline">
+      <div class="tl-step">
+        <div class="tl-dot done">01</div>
+        <div class="tl-card done">
+          <div class="tl-n">INICIO</div>
+          <div class="tl-title">Diagnóstico</div>
+          <div class="tl-desc">Revisamos tu situación fiscal, financiera y administrativa actual sin costo.</div>
+          <div class="tl-week">Semana 1</div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot done">02</div>
+        <div class="tl-card done">
+          <div class="tl-n">DISEÑO</div>
+          <div class="tl-title">Planeación</div>
+          <div class="tl-desc">Construimos la estructura fiscal y operativa ideal para tu proyecto.</div>
+          <div class="tl-week">Semana 2</div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot done">03</div>
+        <div class="tl-card done">
+          <div class="tl-n">ARRANQUE</div>
+          <div class="tl-title">Implementación</div>
+          <div class="tl-desc">Alta ante SAT, contratos base, facturación y dashboard activado.</div>
+          <div class="tl-week">Semanas 3–4</div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot">04</div>
+        <div class="tl-card">
+          <div class="tl-n">MARCHA</div>
+          <div class="tl-title">Operación</div>
+          <div class="tl-desc">Gestión continua de agenda, negociaciones, contabilidad y cobranza.</div>
+          <div class="tl-week">Mes 2+</div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot">05</div>
+        <div class="tl-card">
+          <div class="tl-n">REVISIÓN</div>
+          <div class="tl-title">Seguimiento</div>
+          <div class="tl-desc">Reuniones de resultados, ajustes y toma de decisiones estratégicas.</div>
+          <div class="tl-week">Mensual</div>
+        </div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot">06</div>
+        <div class="tl-card">
+          <div class="tl-n">MEJORA</div>
+          <div class="tl-title">Optimización</div>
+          <div class="tl-desc">Mejora continua de rentabilidad, estrategia y posicionamiento del proyecto.</div>
+          <div class="tl-week">Trimestral</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 15 — COMPROMISOS -->
+  <div class="slide" id="s15">
+    <div class="grid-bg"></div>
+    <div class="tag">Nuestros compromisos</div>
+    <div class="section-title">Lo que puedes esperar <span style="color:var(--blue)">de nosotros.</span></div>
+    <div class="com-grid">
+      <div class="com-card"><div class="com-emoji">⚡</div><div class="com-label">Atención en 24 horas</div></div>
+      <div class="com-card"><div class="com-emoji">📅</div><div class="com-label">Reportes mensuales puntuales</div></div>
+      <div class="com-card"><div class="com-emoji">🛡️</div><div class="com-label">Cero sorpresas fiscales</div></div>
+      <div class="com-card"><div class="com-emoji">🔐</div><div class="com-label">Confidencialidad absoluta</div></div>
+      <div class="com-card"><div class="com-emoji">📡</div><div class="com-label">Información siempre disponible</div></div>
+      <div class="com-card"><div class="com-emoji">🎯</div><div class="com-label">Estrategia activa, no reactiva</div></div>
+      <div class="com-card"><div class="com-emoji">🤝</div><div class="com-label">Un solo punto de contacto</div></div>
+      <div class="com-card"><div class="com-emoji">👁️</div><div class="com-label">Transparencia en cada decisión</div></div>
+    </div>
+    <div style="margin-top:16px; padding:14px 18px; background:rgba(41,121,255,0.07); border:1px solid rgba(41,121,255,0.2); border-radius:12px; display:flex; gap:12px; align-items:center;">
+      <div style="font-size:18px;">💬</div>
+      <div style="font-size:12px; color:var(--off); line-height:1.6;">Nada de lenguaje vago. Cada compromiso es concreto, medible y de cumplimiento diario desde el día uno.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 16 — CIERRE -->
+  <div class="slide" id="s16">
+    <div class="grid-bg"></div>
+    <div class="orb orb-blue" style="width:500px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+    <div class="content">
+      <div class="close-quote">
+        Mientras tú construyes una<br>
+        <span class="hl">carrera, Aldo,</span><br>
+        nosotros construimos la estructura<br>
+        que la <span class="hl">sostiene para siempre.</span>
+      </div>
+      <button class="cta-btn" onclick="alert('¡Con gusto agendamos. Escríbele a Aldo al 2223657905')">
+        Agenda tu diagnóstico gratuito →
+      </button>
+      <div class="contact">+52 222 365 7905</div>
+      <div class="conf">CONFIDENCIAL · 2025</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAVIGATION -->
+<div id="nav">
+  <button onclick="goTo(current-1)">‹</button>
+  <div id="dots"></div>
+  <button onclick="goTo(current+1)">›</button>
+  <span id="slide-counter">1 / 16</span>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const dotsEl = document.getElementById('dots');
+  const counterEl = document.getElementById('slide-counter');
+
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === current ? ' active' : '');
+      d.onclick = () => goTo(i);
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    counterEl.textContent = (current + 1) + ' / ' + total;
+    buildDots();
+  }
+
+  buildDots();
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') goTo(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+  });
+
+  let startX = 0;
+  document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+  });
+</script>
+</body>
+</html>
